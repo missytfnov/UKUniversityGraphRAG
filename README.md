@@ -1,4 +1,4 @@
-# UKUniversityGraphRAG
+# UK University GraphRAG
 
 Final Project mata kuliah **Graf Pengetahuan**. Proyek ini mengimplementasikan pendekatan **Graph Retrieval-Augmented Generation (GraphRAG)** untuk membangun sistem tanya jawab berbasis informasi universitas di United Kingdom (UK).
 
