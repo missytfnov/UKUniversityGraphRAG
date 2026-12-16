@@ -174,14 +174,7 @@ Beberapa keterbatasan yang perlu diperhatikan dalam proyek ini:
 - Kualitas retrieval bergantung pada ketepatan pembentukan entitas dan relasi.
 - Hasil evaluasi dapat dipengaruhi oleh kemampuan model generator dan evaluator.
 
-## Contributors
 
-| Nama | NRP | Tanggung Jawab |
-|---|---|---|
-| Missy Tiffany Novlensia Sinaga | [NRP] | [Pembagian tugas] |
-| Ida Bagus Adhiraga Yudhistira | [NRP] | [Pembagian tugas] |
-
----
 
 **Final Project – Graf Pengetahuan**
 
