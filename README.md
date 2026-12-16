@@ -52,7 +52,9 @@ Informasi yang akan digunakan dalam Knowledge Graph mengikuti kolom aktual pada 
 - Lokasi universitas.
 - Informasi tambahan mengenai universitas, apabila tersedia.
 
-**Catatan:** Struktur kolom, jumlah data, dan kelengkapan atribut akan diperbarui setelah dataset CSV diperiksa.
+Dataset yang saat ini tersedia di `data/uk_universities.csv` berisi 131 universitas dan 20 kolom. Atributnya mencakup peringkat UK/dunia, skor CWUR, biaya kuliah, jumlah mahasiswa, tingkat kepuasan, tipe kontrol, kalender akademik, lokasi, koordinat, dan situs web. Nama kolom mentah dipertahankan sebagai properti node agar tidak kehilangan informasi dari dataset.
+
+Graf awal memakai node `University` dan `Region`, serta relasi `located_in` dari universitas ke wilayah. Atribut numerik dan rentang jumlah mahasiswa disimpan sebagai teks pada tahap ini supaya format sumber tetap utuh; konversi bertipe dapat ditambahkan saat membangun retrieval dan perbandingan.
 
 ## Metodologi Evaluasi
 
@@ -89,19 +91,16 @@ Struktur folder berikut merupakan rancangan awal dan perlu disesuaikan dengan im
 UKUniversityGraphRAG/
 │
 ├── data/
-│   └── dataset.csv
+│   └── uk_universities.csv
 │
 ├── notebooks/
-│   ├── 00_data_preparation.ipynb
-│   ├── 01_knowledge_graph.ipynb
+│   ├── 01_graph_construction.ipynb
 │   ├── 02_graphrag_retrieval.ipynb
 │   └── 03_evaluation.ipynb
 │
 ├── src/
-│   ├── data_processing.py
-│   ├── graph_construction.py
-│   ├── retrieval.py
-│   └── generation.py
+│   ├── retrieval.py (planned)
+│   └── generation.py (planned)
 │
 ├── evaluation/
 │   ├── questions.csv
@@ -136,17 +135,18 @@ git clone <repository-url>
 cd UKUniversityGraphRAG
 ```
 
-2. Install dependencies.
+2. Install dependencies and launch Jupyter.
 
 ```bash
 pip install -r requirements.txt
+jupyter lab
 ```
 
-3. Siapkan file environment berdasarkan `.env.example`, kemudian masukkan API key dan konfigurasi yang diperlukan.
+3. Open and run `notebooks/01_graph_construction.ipynb` from top to bottom. It inspects the dataset, builds the graph, saves `data/universities.graphml`, and demonstrates basic retrieval.
 
-4. Siapkan dataset pada folder `data/`.
+4. Siapkan file environment berdasarkan `.env.example`, kemudian masukkan API key dan konfigurasi yang diperlukan.
 
-5. Jalankan notebook secara berurutan untuk melakukan preprocessing, membangun Knowledge Graph, dan mengimplementasikan GraphRAG.
+5. Jalankan notebook lanjutan untuk mengembangkan retrieval serta generasi jawaban.
 
 6. Jalankan proses evaluasi untuk membandingkan hasil LLM without RAG dan GraphRAG.
 
