@@ -1,182 +1,156 @@
 # UK University GraphRAG
 
-Final Project mata kuliah **Graf Pengetahuan**. Proyek ini mengimplementasikan pendekatan **Graph Retrieval-Augmented Generation (GraphRAG)** untuk membangun sistem tanya jawab berbasis informasi universitas di United Kingdom (UK).
+Proyek akhir mata kuliah **Graf Pengetahuan** untuk membandingkan tiga cara menjawab pertanyaan tentang universitas di United Kingdom menggunakan Gemini.
 
-Sistem dirancang agar pengguna dapat mengajukan pertanyaan mengenai universitas, peringkat, lokasi, dan informasi terkait lainnya. Jawaban dihasilkan oleh Large Language Model (LLM) dengan memanfaatkan informasi dan hubungan antar-entitas yang direpresentasikan dalam Knowledge Graph.
+## Metode yang dibandingkan
 
-Proyek ini juga membandingkan performa dua pendekatan:
-1. **LLM without RAG** — LLM menjawab pertanyaan tanpa mengambil informasi dari dataset.
-2. **GraphRAG** — LLM menjawab pertanyaan berdasarkan informasi yang diambil dari Knowledge Graph.
-
-## Contoh Pertanyaan
-
-- Universitas apa yang memiliki peringkat tertinggi di United Kingdom?
-- Di kota mana University of Oxford berada?
-- Universitas mana yang memiliki peringkat lebih baik dibandingkan University of Cambridge?
-- Universitas apa saja yang berada di kota tertentu?
-- Bagaimana perbandingan informasi antara dua universitas berdasarkan data yang tersedia?
-
-*Pertanyaan akhir akan disesuaikan dengan kolom dan relasi yang tersedia pada dataset.*
-
-## Cara Kerja Sistem
-
-Secara umum, sistem GraphRAG bekerja melalui beberapa tahapan:
-
-1. **Data Preparation**  
-   Dataset universitas dibaca dan diproses untuk memastikan data siap digunakan.
-
-2. **Knowledge Graph Construction**  
-   Informasi dari dataset diekstraksi menjadi entitas dan relasi. Contohnya, entitas universitas dapat dihubungkan dengan informasi lokasi dan peringkatnya.
-
-3. **Graph Retrieval**  
-   Ketika pengguna mengajukan pertanyaan, sistem mengidentifikasi entitas dan relasi yang relevan untuk mengambil informasi dari Knowledge Graph.
-
-4. **Answer Generation**  
-   Informasi hasil retrieval diberikan kepada LLM sebagai konteks untuk menghasilkan jawaban yang relevan dengan pertanyaan pengguna.
-
-5. **Evaluation**  
-   Hasil GraphRAG dibandingkan dengan LLM tanpa RAG menggunakan pertanyaan pengujian yang sama.
-
-## Dataset
-
-**Best Universities in the United Kingdom**
-
-Sumber dataset: [Kaggle – Best Universities in the United Kingdom](https://www.kaggle.com/datasets/mayureshkoli/best-universities-in-the-united-kingdom)
-
-Dataset ini berfokus pada informasi universitas di United Kingdom dan dapat digunakan untuk menganalisis serta membandingkan universitas berdasarkan atribut yang tersedia.
-
-Informasi yang akan digunakan dalam Knowledge Graph mengikuti kolom aktual pada dataset, seperti:
-
-- Nama universitas.
-- Peringkat universitas.
-- Lokasi universitas.
-- Informasi tambahan mengenai universitas, apabila tersedia.
-
-Dataset yang saat ini tersedia di `data/uk_universities.csv` berisi 131 universitas dan 20 kolom. Atributnya mencakup peringkat UK/dunia, skor CWUR, biaya kuliah, jumlah mahasiswa, tingkat kepuasan, tipe kontrol, kalender akademik, lokasi, koordinat, dan situs web. Nama kolom mentah dipertahankan sebagai properti node agar tidak kehilangan informasi dari dataset.
-
-Graf awal memakai node `University` dan `Region`, serta relasi `located_in` dari universitas ke wilayah. Atribut numerik dan rentang jumlah mahasiswa disimpan sebagai teks pada tahap ini supaya format sumber tetap utuh; konversi bertipe dapat ditambahkan saat membangun retrieval dan perbandingan.
-
-## Metodologi Evaluasi
-
-Proyek ini melakukan perbandingan antara LLM tanpa RAG dan GraphRAG untuk mengetahui pengaruh penggunaan Knowledge Graph terhadap kualitas jawaban.
-
-Pengujian dilakukan menggunakan lima pertanyaan yang terdiri atas:
-
-| Jenis Pertanyaan | Jumlah | Deskripsi |
-|---|---:|---|
-| One-hop | 2 | Pertanyaan yang membutuhkan satu relasi dalam Knowledge Graph. |
-| Two-hop | 2 | Pertanyaan yang membutuhkan penelusuran dua relasi. |
-| Multi-hop / Entity Comparison | 1 | Pertanyaan yang membutuhkan tiga atau lebih relasi atau perbandingan entitas. |
-| **Total** | **5** | |
-
-### Evaluation Metrics
-
-Evaluasi dilakukan menggunakan metrik berikut:
-
-| Metrik | Deskripsi |
+| Mode | Cara kerja |
 |---|---|
-| Exact Match (EM) | Mengukur kesesuaian jawaban sistem dengan jawaban referensi. |
-| Accuracy (LLM-as-a-Judge) | Mengukur ketepatan jawaban menggunakan model LLM sebagai evaluator. |
-| Input Tokens | Jumlah token yang digunakan sebagai input model. |
-| Output Tokens | Jumlah token yang dihasilkan model. |
-| Total Tokens | Total penggunaan token selama proses pengujian. |
+| `llm` | Gemini menjawab berdasarkan pengetahuan model tanpa retrieval. |
+| `graph` | Sistem mengambil fakta universitas dan relasi wilayah dari graf, lalu mengirimkannya ke Gemini. |
+| `community` | Louvain mengelompokkan graf. Sistem mengambil ringkasan komunitas dan fakta anggota untuk diberikan kepada Gemini. |
 
-Kedua pendekatan menggunakan model generator yang sama agar perbandingan lebih konsisten. Model evaluator dibedakan dari model generator.
+Ketiga mode memakai model generator yang sama. Mode graf menggunakan data lokal dari dataset dan tidak mengubah graf saat menjawab.
 
-## Struktur Folder
+## Dataset dan graf
 
-Struktur folder berikut merupakan rancangan awal dan perlu disesuaikan dengan implementasi repository.
+Sumber dataset ialah [Best Universities in the United Kingdom di Kaggle](https://www.kaggle.com/datasets/mayureshkoli/best-universities-in-the-united-kingdom). Berkas `data/uk_universities.csv` berisi 131 universitas dan 20 kolom.
+
+Graf tersimpan di `data/universities_graph.json` dengan 131 node `University`, 12 node `Region`, dan 131 relasi `located_in`. Contoh hubungan
+
+```text
+University of Oxford --located_in--> South East England
+```
+
+Peringkat, tahun berdiri, IELTS, biaya, dan atribut lain disimpan sebagai properti universitas. Nilai sumber dipertahankan dan sejumlah atribut juga memiliki representasi numerik pada bagian `typed`. Peringkat dan biaya mengikuti dataset yang disimpan. Nilai tersebut belum tentu mencerminkan kondisi terbaru.
+
+Louvain dijalankan pada proyeksi graf tak berarah. Hasil disimpan terpisah di `data/university_communities.json` beserta seed, resolusi, modularitas, dan fingerprint graf. Struktur graf saat ini berpusat pada wilayah sehingga komunitas cenderung mengikuti wilayah.
+
+## Struktur proyek
 
 ```text
 UKUniversityGraphRAG/
-│
 ├── data/
-│   └── uk_universities.csv
-│
+│   ├── uk_universities.csv
+│   ├── universities_graph.json
+│   └── university_communities.json
+├── src/
+│   ├── retrieval.py
+│   ├── graph_retrieval.py
+│   ├── community_retrieval.py
+│   ├── generation.py
+│   └── evaluation.py
 ├── notebooks/
 │   ├── 01_graph_construction.ipynb
 │   ├── 02_graphrag_retrieval.ipynb
+│   ├── 02a_graph_retrieval.ipynb
+│   ├── 02b_louvain_communities.ipynb
+│   ├── 02c_answer_generation.ipynb
 │   └── 03_evaluation.ipynb
-│
-├── src/
-│   ├── retrieval.py (planned)
-│   └── generation.py (planned)
-│
 ├── evaluation/
 │   ├── questions.csv
 │   └── evaluation_results.csv
-│
-├── app.py
+├── tests/
 ├── requirements.txt
-├── .env.example
-└── README.md
+└── requirements-community.txt
 ```
 
-## Teknologi yang Digunakan
+## Persiapan
 
-*Daftar berikut merupakan bagian yang perlu disesuaikan dengan teknologi yang benar-benar digunakan dalam implementasi.*
+Jalankan perintah PowerShell dari folder proyek.
 
-| Teknologi | Kegunaan |
-|---|---|
-| Python | Bahasa pemrograman utama |
-| Pandas | Data preprocessing dan manipulasi dataset |
-| Knowledge Graph Database | Penyimpanan entitas dan relasi |
-| LLM | Menghasilkan jawaban berdasarkan konteks |
-| GraphRAG | Mengambil informasi berdasarkan relasi dalam graf |
-| LLM-as-a-Judge | Mengevaluasi kualitas jawaban |
-| Jupyter Notebook | Eksperimen dan pengujian |
-
-## Cara Menjalankan Proyek
-
-1. Clone repository.
-
-```bash
-git clone <repository-url>
-cd UKUniversityGraphRAG
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-community.txt
 ```
 
-2. Install dependencies and launch Jupyter.
+Untuk membuka notebook, instal JupyterLab jika belum tersedia.
 
-```bash
-pip install -r requirements.txt
+```powershell
+python -m pip install jupyterlab
 jupyter lab
 ```
 
-3. Open and run `notebooks/01_graph_construction.ipynb` from top to bottom. It inspects the dataset, builds the graph, saves `data/universities.graphml`, and demonstrates basic retrieval.
+## Menjalankan retrieval tanpa API
 
-4. Siapkan file environment berdasarkan `.env.example`, kemudian masukkan API key dan konfigurasi yang diperlukan.
+Pratinjau konteks lokal untuk kedua metode retrieval
 
-5. Jalankan notebook lanjutan untuk mengembangkan retrieval serta generasi jawaban.
+```powershell
+python -m src.generation "Where is University of Oxford?" --mode graph --context-only
+python -m src.generation "Which universities are in Scotland?" --mode community --context-only
+```
 
-6. Jalankan proses evaluasi untuk membandingkan hasil LLM without RAG dan GraphRAG.
+Untuk membangun ulang komunitas setelah graf berubah
 
-7. Jalankan aplikasi demo jika antarmuka pengguna telah diimplementasikan.
+```powershell
+python -m src.community_retrieval build
+```
 
-## Hasil dan Pembahasan
+Notebook `01` membangun ulang graf dari CSV dan menyimpan hasilnya. Notebook `02a` membahas retrieval graf, sedangkan `02b` membahas Louvain. Router pertanyaan menggunakan pencocokan nama dan pola terbatas. Retrieval komunitas saat ini membutuhkan nama universitas atau wilayah yang dikenali.
 
-Bagian ini digunakan untuk menampilkan hasil eksperimen dan analisis perbandingan kedua pendekatan.
+## Menjalankan generasi jawaban
 
-Hasil yang akan dibahas meliputi:
+Atur API key Gemini pada sesi PowerShell. Permintaan langsung mengirim pertanyaan dan, untuk mode retrieval, konteks ke Google serta dapat menimbulkan biaya.
 
-- Perbandingan Exact Match antara LLM without RAG dan GraphRAG.
-- Perbandingan Accuracy berdasarkan evaluasi LLM-as-a-Judge.
-- Perbandingan penggunaan input, output, dan total tokens.
-- Analisis kemampuan sistem dalam menjawab pertanyaan one-hop, two-hop, dan multi-hop.
-- Analisis kelebihan serta keterbatasan GraphRAG berdasarkan hasil pengujian.
+```powershell
+$env:GEMINI_API_KEY = Read-Host "Gemini API key"
+```
+
+Model default adalah `gemini-3.8-flash`. Untuk memilih model yang tersedia di akun Anda, atur `GEMINI_MODEL` ke ID model tersebut.
+
+```powershell
+python -m src.generation "Where is University of Oxford?" --mode llm
+python -m src.generation "Where is University of Oxford?" --mode graph
+python -m src.generation "Where is University of Oxford?" --mode community
+```
+
+Perintah menampilkan jawaban, metadata token jika tersedia, serta waktu retrieval dan generasi. Notebook `02c` menyediakan pratinjau lokal dan contoh panggilan langsung yang perlu diaktifkan secara manual.
+
+## Evaluasi
+
+Berkas `evaluation/questions.csv` memuat 12 pertanyaan beserta jawaban referensi dan kelompok alias fakta. Pertanyaan mencakup pencarian langsung, wilayah, perbandingan, dan peringkat.
+
+Pratinjau pertanyaan tanpa permintaan API
+
+```powershell
+python -m src.evaluation
+```
+
+Jalankan evaluasi langsung setelah API key tersedia
+
+```powershell
+python -m src.evaluation --run
+python -m src.evaluation --summary
+```
+
+Satu putaran dapat menghasilkan hingga 36 panggilan generasi. Urutan mode diacak dengan seed 42. Hasil per pertanyaan disimpan di `evaluation/evaluation_results.csv`. Jika berkas sudah berisi hasil, pilih `--output` lain atau gunakan `--overwrite` untuk menggantinya.
+
+```powershell
+python -m src.evaluation --run --repeats 3 --output evaluation/results_3_runs.csv
+```
+
+LLM-as-a-Judge bersifat opsional. Ganti `MODEL_ID_JUDGE` dengan ID model Gemini lain yang tersedia di akun Anda. Setiap penilaian menambah satu panggilan API.
+
+```powershell
+python -m src.evaluation --run --judge-model MODEL_ID_JUDGE --output evaluation/results_judge.csv
+```
+
+Metrik yang dicatat meliputi Exact Match setelah normalisasi, proporsi kelompok fakta referensi yang disebut, penilaian judge jika diaktifkan, token, dan waktu. Fact recall dapat memberi skor tinggi walaupun jawaban mengandung klaim keliru. Tinjau jawaban secara manual, terutama untuk perbandingan dan daftar. Token pemikiran dicatat terpisah jika tersedia. Total token mengikuti metadata penyedia.
+
+Hasil eksperimen langsung belum tersedia sampai evaluasi dijalankan. Untuk laporan, gunakan pertanyaan dan model yang sama pada ketiga mode, catat batas retrieval, serta laporkan kegagalan dan hasil yang terpotong.
+
+## Pengujian
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Pengujian menggunakan data lokal dan model tiruan sehingga tidak memerlukan API key. Kualitas jawaban Gemini pada layanan langsung memerlukan evaluasi tersendiri.
 
 ## Keterbatasan
 
-Beberapa keterbatasan yang perlu diperhatikan dalam proyek ini:
-
-- Kualitas jawaban bergantung pada kelengkapan dan kualitas informasi dalam dataset.
-- GraphRAG hanya dapat mengambil informasi yang direpresentasikan dalam Knowledge Graph.
-- Pertanyaan yang membutuhkan informasi di luar dataset berpotensi menghasilkan jawaban yang tidak lengkap.
-- Kualitas retrieval bergantung pada ketepatan pembentukan entitas dan relasi.
-- Hasil evaluasi dapat dipengaruhi oleh kemampuan model generator dan evaluator.
-
-
-
-**Final Project – Graf Pengetahuan**
-
-**Topic:** Graph Retrieval-Augmented Generation (GraphRAG) for UK Universities
-
+- Graf hanya memodelkan hubungan universitas dengan wilayah.
+- Pencocokan pertanyaan berbasis aturan dapat melewatkan variasi nama atau pertanyaan umum.
+- Ringkasan komunitas dibuat dari templat fakta. Batas jumlah anggota yang dikirim dapat memotong konteks.
+- Perbandingan bergantung pada cakupan dataset, pilihan model, dan batas retrieval. Skor modularitas tidak mengukur akurasi jawaban.

@@ -1,0 +1,224 @@
+{
+  "algorithm": "Louvain",
+  "seed": 42,
+  "resolution": 1.0,
+  "graph_fingerprint": "dcca4eca72488389abbee5bde1d262e42514f7cf6389e70266b8ea30ce81c2c1",
+  "modularity": 0.8994813822038342,
+  "communities": [
+    {
+      "id": 0,
+      "node_ids": [
+        "region:East Midlands",
+        "university:De Montfort University",
+        "university:Loughborough University",
+        "university:Nottingham Trent University",
+        "university:University of Derby",
+        "university:University of Leicester",
+        "university:University of Northampton",
+        "university:University of Nottingham"
+      ],
+      "summary": "7 universities, regions: East Midlands, examples by UK rank: Loughborough University, University of Nottingham, Nottingham Trent University."
+    },
+    {
+      "id": 1,
+      "node_ids": [
+        "region:East of England",
+        "university:Anglia Ruskin University",
+        "university:Bishop Grosseteste University",
+        "university:Norwich University of the Arts",
+        "university:University of Bedfordshire",
+        "university:University of Cambridge",
+        "university:University of East Anglia UEA",
+        "university:University of Essex",
+        "university:University of Hertfordshire",
+        "university:University of Lincoln",
+        "university:University of Suffolk"
+      ],
+      "summary": "10 universities, regions: East of England, examples by UK rank: University of Cambridge, University of East Anglia UEA, University of Essex."
+    },
+    {
+      "id": 2,
+      "node_ids": [
+        "region:London",
+        "university:Brunel University London",
+        "university:City, University of London",
+        "university:Goldsmiths, University of London",
+        "university:Imperial College London",
+        "university:King's College London",
+        "university:Kingston University",
+        "university:London Metropolitan University",
+        "university:London School of Economics and Political Science",
+        "university:London South Bank University",
+        "university:Middlesex University",
+        "university:Queen Mary University of London",
+        "university:Ravensbourne University London",
+        "university:SOAS, University of London",
+        "university:St George's University of London",
+        "university:St Mary's University, Twickenham",
+        "university:University College London",
+        "university:University of East London",
+        "university:University of Greenwich",
+        "university:University of Roehampton",
+        "university:University of West London",
+        "university:University of Westminster",
+        "university:University of the Arts London"
+      ],
+      "summary": "22 universities, regions: London, examples by UK rank: Imperial College London, London School of Economics and Political Science, University College London."
+    },
+    {
+      "id": 3,
+      "node_ids": [
+        "region:North East England",
+        "university:Durham University",
+        "university:Edge Hill University",
+        "university:Newcastle University",
+        "university:Northumbria University",
+        "university:Teesside University",
+        "university:University of Sunderland"
+      ],
+      "summary": "6 universities, regions: North East England, examples by UK rank: Durham University, Newcastle University, Edge Hill University."
+    },
+    {
+      "id": 4,
+      "node_ids": [
+        "region:North West England",
+        "university:Lancaster University",
+        "university:Liverpool Hope University",
+        "university:Liverpool John Moores University",
+        "university:Manchester Metropolitan University",
+        "university:University of Bolton",
+        "university:University of Central Lancashire",
+        "university:University of Chester",
+        "university:University of Cumbria",
+        "university:University of Liverpool",
+        "university:University of Manchester",
+        "university:University of Salford"
+      ],
+      "summary": "11 universities, regions: North West England, examples by UK rank: Lancaster University, University of Manchester, University of Liverpool."
+    },
+    {
+      "id": 5,
+      "node_ids": [
+        "region:Northern Ireland",
+        "university:Queen's University Belfast",
+        "university:University of Ulster"
+      ],
+      "summary": "2 universities, regions: Northern Ireland, examples by UK rank: Queen's University Belfast, University of Ulster."
+    },
+    {
+      "id": 6,
+      "node_ids": [
+        "region:Scotland",
+        "university:Abertay University",
+        "university:Edinburgh Napier University",
+        "university:Glasgow Caledonian University",
+        "university:Heriot-Watt University",
+        "university:Queen Margaret University",
+        "university:Robert Gordon University",
+        "university:University of Aberdeen",
+        "university:University of Dundee",
+        "university:University of Edinburgh",
+        "university:University of Glasgow",
+        "university:University of St Andrews",
+        "university:University of Stirling",
+        "university:University of Strathclyde",
+        "university:University of the West of Scotland"
+      ],
+      "summary": "14 universities, regions: Scotland, examples by UK rank: University of St Andrews, University of Glasgow, University of Dundee."
+    },
+    {
+      "id": 7,
+      "node_ids": [
+        "region:South East England",
+        "university:Buckinghamshire New University",
+        "university:Canterbury Christ Church University",
+        "university:Oxford Brookes University",
+        "university:Royal Holloway, University of London",
+        "university:Solent University",
+        "university:University for the Creative Arts",
+        "university:University of Brighton",
+        "university:University of Buckingham",
+        "university:University of Chichester",
+        "university:University of Kent",
+        "university:University of Oxford",
+        "university:University of Portsmouth",
+        "university:University of Reading",
+        "university:University of Southampton",
+        "university:University of Surrey",
+        "university:University of Sussex",
+        "university:University of Winchester"
+      ],
+      "summary": "17 universities, regions: South East England, examples by UK rank: University of Oxford, Royal Holloway, University of London, University of Southampton."
+    },
+    {
+      "id": 8,
+      "node_ids": [
+        "region:South West England",
+        "university:Arts University Bournemouth",
+        "university:Bath Spa University",
+        "university:Bournemouth University",
+        "university:Falmouth University",
+        "university:Plymouth Marjon University",
+        "university:Plymouth University",
+        "university:Royal Agricultural University",
+        "university:University of Bath",
+        "university:University of Bristol",
+        "university:University of Exeter",
+        "university:University of Gloucestershire",
+        "university:University of the West of England"
+      ],
+      "summary": "12 universities, regions: South West England, examples by UK rank: University of Bath, University of Exeter, University of Bristol."
+    },
+    {
+      "id": 9,
+      "node_ids": [
+        "region:Wales",
+        "university:Aberystwyth University",
+        "university:Bangor University",
+        "university:Cardiff Metropolitan University",
+        "university:Cardiff University",
+        "university:Harper Adams University",
+        "university:Swansea University",
+        "university:University of South Wales",
+        "university:University of Wales Trinity Saint David",
+        "university:Wrexham Glyndwr University"
+      ],
+      "summary": "9 universities, regions: Wales, examples by UK rank: Harper Adams University, Swansea University, Cardiff University."
+    },
+    {
+      "id": 10,
+      "node_ids": [
+        "region:West Midlands",
+        "university:Aston University",
+        "university:Birmingham City University",
+        "university:Coventry University",
+        "university:Keele University",
+        "university:Newman University",
+        "university:Staffordshire University",
+        "university:University of Birmingham",
+        "university:University of Warwick",
+        "university:University of Wolverhampton",
+        "university:University of Worcester"
+      ],
+      "summary": "10 universities, regions: West Midlands, examples by UK rank: University of Warwick, University of Birmingham, Keele University."
+    },
+    {
+      "id": 11,
+      "node_ids": [
+        "region:Yorkshire and the Humber",
+        "university:Leeds Arts University",
+        "university:Leeds Beckett University",
+        "university:Leeds Trinity University",
+        "university:Sheffield Hallam University",
+        "university:University of Bradford",
+        "university:University of Huddersfield",
+        "university:University of Hull",
+        "university:University of Leeds",
+        "university:University of Sheffield",
+        "university:University of York",
+        "university:York St John University"
+      ],
+      "summary": "11 universities, regions: Yorkshire and the Humber, examples by UK rank: University of Leeds, University of York, University of Sheffield."
+    }
+  ]
+}

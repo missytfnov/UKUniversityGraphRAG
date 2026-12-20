@@ -1,0 +1,13 @@
+id,category,question,reference,fact_groups
+Q01,one_hop,Which region is University of Oxford in?,South East England,"[[""South East England""]]"
+Q02,one_hop,Which region is University of Cambridge in?,East of England,"[[""East of England""]]"
+Q03,one_hop,Which region is University of St Andrews in?,Scotland,"[[""Scotland""]]"
+Q04,one_hop,"According to the dataset, when was University of Glasgow founded?",1451,"[[""1451""]]"
+Q05,one_hop,What is the UK rank of University of Oxford in the dataset?,2,"[[""2"", ""second""]]"
+Q06,one_hop,What is the minimum IELTS score of University of Cambridge in the dataset?,6.5,"[[""6.5""]]"
+Q07,two_hop,Top 2 universities in Scotland by UK rank in the dataset?,University of St Andrews and University of Glasgow,"[[""University of St Andrews"", ""St Andrews""], [""University of Glasgow"", ""Glasgow""]]"
+Q08,two_hop,Which universities are in Northern Ireland?,Queen's University Belfast and University of Ulster,"[[""Queen's University Belfast"", ""Queens University Belfast""], [""University of Ulster""]]"
+Q09,two_hop,Top 2 universities in Wales by UK rank in the dataset?,Harper Adams University and Swansea University,"[[""Harper Adams University""], [""Swansea University""]]"
+Q10,comparison,"Which has the better UK rank in the dataset, University of Oxford or University of Cambridge?",University of Cambridge,"[[""University of Cambridge"", ""Cambridge""]]"
+Q11,comparison,"Which was founded earlier, University of Oxford or University of Cambridge?",University of Oxford,"[[""University of Oxford"", ""Oxford""]]"
+Q12,ranking,Top 3 universities by UK rank in the dataset?,"University of Cambridge, University of Oxford and University of St Andrews","[[""University of Cambridge"", ""Cambridge""], [""University of Oxford"", ""Oxford""], [""University of St Andrews"", ""St Andrews""]]"
