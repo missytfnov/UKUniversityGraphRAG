@@ -91,11 +91,9 @@ Notebook `01` membangun ulang graf dari CSV dan menyimpan hasilnya. Notebook `02
 
 ## Menjalankan generasi jawaban
 
-Atur API key Gemini pada sesi PowerShell. Permintaan langsung mengirim pertanyaan dan, untuk mode retrieval, konteks ke Google serta dapat menimbulkan biaya.
+Simpan `GEMINI_API_KEY=...` di berkas `.env` pada folder proyek. Aplikasi memuat berkas itu secara otomatis. Jaga nilai key tetap privat dan jangan masukkan ke repository. Jika `.env` belum ada, salin pola variabel dari konfigurasi lokal Anda.
 
-```powershell
-$env:GEMINI_API_KEY = Read-Host "Gemini API key"
-```
+Permintaan langsung mengirim pertanyaan dan, untuk mode retrieval, konteks ke Google serta dapat menimbulkan biaya.
 
 Model default adalah `gemini-3.8-flash`. Untuk memilih model yang tersedia di akun Anda, atur `GEMINI_MODEL` ke ID model tersebut.
 

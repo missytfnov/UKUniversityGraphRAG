@@ -7,6 +7,9 @@ import re
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 from src.graph_retrieval import GraphRetriever
 from src.community_retrieval import DEFAULT_COMMUNITIES, retrieve_communities
@@ -36,7 +39,7 @@ class GeminiGenerator:
             raise ValueError("GEMINI_MODEL must be a model ID without a path.")
 
     def generate(self, question, context=None, *, instruction=None):
-        key = os.environ.get("GEMINI_API_KEY")
+        key = os.getenv("GEMINI_API_KEY")
         if not key:
             raise RuntimeError("Set the GEMINI_API_KEY environment variable first.")
         instruction = instruction or (LLM_ONLY_INSTRUCTION if context is None else INSTRUCTION)
