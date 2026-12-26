@@ -1,154 +1,113 @@
 # UK University GraphRAG
 
-Proyek akhir mata kuliah **Graf Pengetahuan** untuk membandingkan tiga cara menjawab pertanyaan tentang universitas di United Kingdom menggunakan Gemini.
+Proyek akhir mata kuliah **Graf Pengetahuan**: sistem tanya-jawab GraphRAG untuk dataset universitas di United Kingdom, dibandingkan dengan LLM tanpa RAG.
 
-## Metode yang dibandingkan
+- Video demo: https://youtu.be/tFS7BmoFtkw?is=d4KcnmTkCWLvxzZ6
+- Generator: `gemini-3.5-flash-lite` (temperature 0)
+- Judge: `gemini-3.1-flash-lite` (temperature 0)
 
-| Mode | Cara kerja |
-|---|---|
-| `llm` | Gemini menjawab berdasarkan pengetahuan model tanpa retrieval. |
-| `graph` | Sistem mengambil fakta universitas dan relasi wilayah dari graf, lalu mengirimkannya ke Gemini. |
-| `community` | Louvain mengelompokkan graf. Sistem mengambil ringkasan komunitas dan fakta anggota untuk diberikan kepada Gemini. |
+## Pipeline
 
-Ketiga mode memakai model generator yang sama. Mode graf menggunakan data lokal dari dataset dan tidak mengubah graf saat menjawab.
-
-## Dataset dan graf
-
-Sumber dataset ialah [Best Universities in the United Kingdom di Kaggle](https://www.kaggle.com/datasets/mayureshkoli/best-universities-in-the-united-kingdom). Berkas `data/uk_universities.csv` berisi 131 universitas dan 20 kolom.
-
-Graf tersimpan di `data/universities_graph.json` dengan 131 node `University`, 12 node `Region`, dan 131 relasi `located_in`. Contoh hubungan
-
-```text
-University of Oxford --located_in--> South East England
+```mermaid
+flowchart TD
+    A[CSV Kaggle: 131 universitas] --> B[Praproses dan build_graph]
+    B --> C[(Graf properti: 143 simpul, 131 relasi located_in)]
+    Q[Pertanyaan] --> L[Tanpa RAG: LLM]
+    Q --> M[Pencocokan entitas dan pola peringkat]
+    C --> S[Penelusuran subgraf, maksimal 10 universitas]
+    M --> S
+    S --> T[Serialisasi ke teks konteks]
+    T --> G[GraphRAG: LLM]
+    L --> E[Evaluasi: EM, LLM-as-judge, token]
+    G --> E
 ```
 
-Peringkat, tahun berdiri, IELTS, biaya, dan atribut lain disimpan sebagai properti universitas. Nilai sumber dipertahankan dan sejumlah atribut juga memiliki representasi numerik pada bagian `typed`. Peringkat dan biaya mengikuti dataset yang disimpan. Nilai tersebut belum tentu mencerminkan kondisi terbaru.
+Selain dua konfigurasi wajib, ada mode tambahan `community` (Louvain) yang tidak masuk tabel laporan.
 
-Louvain dijalankan pada proyeksi graf tak berarah. Hasil disimpan terpisah di `data/university_communities.json` beserta seed, resolusi, modularitas, dan fingerprint graf. Struktur graf saat ini berpusat pada wilayah sehingga komunitas cenderung mengikuti wilayah.
+## Dataset
 
-## Struktur proyek
+[Best Universities in the United Kingdom](https://www.kaggle.com/datasets/mayureshkoli/best-universities-in-the-united-kingdom) (Kaggle), 131 baris dan 21 kolom, tersimpan di `data/uk_universities.csv`. Peringkat, biaya, dan wilayah mengikuti isi dataset dan belum tentu sesuai kondisi nyata.
 
-```text
-UKUniversityGraphRAG/
-├── data/
-│   ├── uk_universities.csv
-│   ├── universities_graph.json
-│   └── university_communities.json
-├── src/
-│   ├── retrieval.py
-│   ├── graph_retrieval.py
-│   ├── community_retrieval.py
-│   ├── generation.py
-│   └── evaluation.py
-├── notebooks/
-│   ├── 01_graph_construction.ipynb
-│   ├── 02_graphrag_retrieval.ipynb
-│   ├── 02a_graph_retrieval.ipynb
-│   ├── 02b_louvain_communities.ipynb
-│   ├── 02c_answer_generation.ipynb
-│   └── 03_evaluation.ipynb
-├── evaluation/
-│   ├── questions.csv
-│   └── evaluation_results.csv
-├── tests/
-├── requirements.txt
-└── requirements-community.txt
-```
+## Instalasi
 
-## Persiapan
+Eksperimen dijalankan dengan Python 3.14.7.
 
-Jalankan perintah PowerShell dari folder proyek.
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-community.txt
 ```
 
-Untuk membuka notebook, instal JupyterLab jika belum tersedia.
+Buat berkas `.env` di folder proyek berisi `GEMINI_API_KEY=...`. Berkas ini tidak ikut di-commit.
 
-```powershell
-python -m pip install jupyterlab
-jupyter lab
+## Membangun graf dan indeks
+
+```bash
+python -c "from src.retrieval import load_dataset, build_graph, save_graph; rows, _ = load_dataset(); save_graph(build_graph(rows))"
+python -m src.community_retrieval build    # hanya untuk mode community
 ```
 
-## Menjalankan retrieval tanpa API
+Retrieval GraphRAG mencocokkan nama simpul di memori, sehingga tidak perlu indeks vektor.
 
-Pratinjau konteks lokal untuk kedua metode retrieval
+## Bertanya
 
-```powershell
-python -m src.generation "Where is University of Oxford?" --mode graph --context-only
-python -m src.generation "Which universities are in Scotland?" --mode community --context-only
+```bash
+python -m src.generation "Which region is University of Oxford in?" --mode llm
+python -m src.generation "Which region is University of Oxford in?" --mode graph
 ```
 
-Untuk membangun ulang komunitas setelah graf berubah
+Tambahkan `--context-only` pada mode `graph` untuk melihat konteks tanpa memanggil API.
 
-```powershell
-python -m src.community_retrieval build
+## Menjalankan evaluasi
+
+```bash
+GEMINI_MODEL=gemini-3.5-flash-lite python -m src.evaluation --run \
+  --judge-model gemini-3.1-flash-lite --output evaluation/results_rerun.csv
+python scripts/make_tables.py --input evaluation/results_rerun.csv --outdir results_rerun
 ```
 
-Notebook `01` membangun ulang graf dari CSV dan menyimpan hasilnya. Notebook `02a` membahas retrieval graf, sedangkan `02b` membahas Louvain. Router pertanyaan menggunakan pencocokan nama dan pola terbatas. Retrieval komunitas saat ini membutuhkan nama universitas atau wilayah yang dikenali.
+Untuk membuat ulang tabel laporan dari log asli tanpa API:
 
-## Menjalankan generasi jawaban
-
-Simpan `GEMINI_API_KEY=...` di berkas `.env` pada folder proyek. Aplikasi memuat berkas itu secara otomatis. Jaga nilai key tetap privat dan jangan masukkan ke repository. Jika `.env` belum ada, salin pola variabel dari konfigurasi lokal Anda.
-
-Permintaan langsung mengirim pertanyaan dan, untuk mode retrieval, konteks ke Google serta dapat menimbulkan biaya.
-
-Model default adalah `gemini-3.8-flash`. Untuk memilih model yang tersedia di akun Anda, atur `GEMINI_MODEL` ke ID model tersebut.
-
-```powershell
-python -m src.generation "Where is University of Oxford?" --mode llm
-python -m src.generation "Where is University of Oxford?" --mode graph
-python -m src.generation "Where is University of Oxford?" --mode community
+```bash
+python scripts/make_tables.py
 ```
 
-Perintah menampilkan jawaban, metadata token jika tersedia, serta waktu retrieval dan generasi. Notebook `02c` menyediakan pratinjau lokal dan contoh panggilan langsung yang perlu diaktifkan secara manual.
+## Hasil (5 pertanyaan)
 
-## Evaluasi
+ID: Q01, Q03 (satu hop), Q07, Q09 (pemeringkatan per wilayah, pengganti multi-hop), Q10 (perbandingan). Kategori `two_hop` di `questions.csv` menelusuri satu relasi lalu mengurutkan.
 
-Berkas `evaluation/questions.csv` memuat 12 pertanyaan beserta jawaban referensi dan kelompok alias fakta. Pertanyaan mencakup pencarian langsung, wilayah, perbandingan, dan peringkat.
+| Konfigurasi | EM | Accuracy (judge) | Rata-rata total token |
+|---|---|---|---|
+| Tanpa RAG | 3/5 | 3/5 | 95,4 |
+| GraphRAG | 3/5 | 5/5 | 541,4 |
 
-Pratinjau pertanyaan tanpa permintaan API
+Hasil bersifat indikatif karena hanya lima pertanyaan.
 
-```powershell
-python -m src.evaluation
-```
+## Isi repositori
 
-Jalankan evaluasi langsung setelah API key tersedia
-
-```powershell
-python -m src.evaluation --run
-python -m src.evaluation --summary
-```
-
-Satu putaran dapat menghasilkan hingga 36 panggilan generasi. Urutan mode diacak dengan seed 42. Hasil per pertanyaan disimpan di `evaluation/evaluation_results.csv`. Jika berkas sudah berisi hasil, pilih `--output` lain atau gunakan `--overwrite` untuk menggantinya.
-
-```powershell
-python -m src.evaluation --run --repeats 3 --output evaluation/results_3_runs.csv
-```
-
-LLM-as-a-Judge bersifat opsional. Ganti `MODEL_ID_JUDGE` dengan ID model Gemini lain yang tersedia di akun Anda. Setiap penilaian menambah satu panggilan API.
-
-```powershell
-python -m src.evaluation --run --judge-model MODEL_ID_JUDGE --output evaluation/results_judge.csv
-```
-
-Metrik yang dicatat meliputi Exact Match setelah normalisasi, proporsi kelompok fakta referensi yang disebut, penilaian judge jika diaktifkan, token, dan waktu. Fact recall dapat memberi skor tinggi walaupun jawaban mengandung klaim keliru. Tinjau jawaban secara manual, terutama untuk perbandingan dan daftar. Token pemikiran dicatat terpisah jika tersedia. Total token mengikuti metadata penyedia.
-
-Hasil eksperimen langsung belum tersedia sampai evaluasi dijalankan. Untuk laporan, gunakan pertanyaan dan model yang sama pada ketiga mode, catat batas retrieval, serta laporkan kegagalan dan hasil yang terpotong.
+| Path | Isi |
+|---|---|
+| `src/` | Graf, retrieval, generasi, evaluasi, dan prompt generator serta judge |
+| `scripts/make_tables.py` | Pembuat `per_question.csv` dan Tabel 1 serta 2 |
+| `results/` | Keluaran untuk laporan |
+| `evaluation/questions.csv` | 12 kandidat pertanyaan |
+| `evaluation/selected_questions.txt` | ID 5 pertanyaan uji |
+| `evaluation/results_final3.csv` | Log pemanggilan yang dipakai laporan (termasuk token) |
+| `evaluation/evaluation_results.csv` | Log percobaan awal yang gagal karena galat API, tidak dipakai |
+| `data/`, `notebooks/`, `tests/` | Data, notebook, pengujian |
 
 ## Pengujian
 
-```powershell
+```bash
 python -m unittest discover -s tests -v
 ```
 
-Pengujian menggunakan data lokal dan model tiruan sehingga tidak memerlukan API key. Kualitas jawaban Gemini pada layanan langsung memerlukan evaluasi tersendiri.
-
 ## Keterbatasan
 
-- Graf hanya memodelkan hubungan universitas dengan wilayah.
-- Pencocokan pertanyaan berbasis aturan dapat melewatkan variasi nama atau pertanyaan umum.
-- Ringkasan komunitas dibuat dari templat fakta. Batas jumlah anggota yang dikirim dapat memotong konteks.
-- Perbandingan bergantung pada cakupan dataset, pilihan model, dan batas retrieval. Skor modularitas tidak mengukur akurasi jawaban.
+- Graf hanya memiliki relasi universitas ke wilayah, sehingga multi-hop sejati tidak diuji.
+- Pencocokan entitas berbasis aturan dapat melewatkan variasi nama.
+- Generator dan judge sama-sama dari keluarga Gemini.
+
+## Lisensi
+
+Kode berlisensi MIT (lihat `LICENSE`). Dataset mengikuti ketentuan sumbernya di Kaggle.

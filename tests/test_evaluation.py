@@ -33,7 +33,7 @@ class EvaluationTests(unittest.TestCase):
     def test_judge_parsing(self):
         class FakeJudge:
             def generate(self, prompt, instruction=None):
-                return {"answer": '{"correct": true, "reason": "Matches"}'}
+                return {"answer": '{"verdict": "benar", "reason": "Matches"}'}
         self.assertEqual(judge_answer(FakeJudge(), "Q", "A", "A"), (1, "Matches"))
 
 
